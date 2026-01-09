@@ -1,0 +1,342 @@
+# API Contract: Todo Application Frontend Implementation
+
+**Feature**: 001-frontend-implementation
+**Date**: 2026-01-09
+
+## Overview
+This document defines the API contracts for the Todo application frontend implementation. It specifies the endpoints, request/response formats, and authentication requirements.
+
+## Base URL
+All API endpoints are relative to: `{API_BASE_URL}/api`
+
+## Authentication
+All endpoints (except authentication endpoints) require a valid JWT token in the Authorization header:
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+## Common Response Format
+All API responses follow this structure:
+```json
+{
+  "success": true,
+  "data": { ... },  // Optional, present on successful requests
+  "message": "..."  // Optional, contains status or error message
+}
+```
+
+For errors:
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error message"
+  }
+}
+```
+
+## Endpoints
+
+### Authentication Endpoints
+
+#### POST /auth/signup
+Create a new user account.
+
+**Request:**
+```json
+{
+  "email": "user@example.com",
+  "password": "securePassword123",
+  "name": "John Doe"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "user-uuid",
+      "email": "user@example.com",
+      "name": "John Doe"
+    },
+    "token": "jwt-token"
+  }
+}
+```
+
+#### POST /auth/signin
+Authenticate an existing user.
+
+**Request:**
+```json
+{
+  "email": "user@example.com",
+  "password": "securePassword123"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "user-uuid",
+      "email": "user@example.com",
+      "name": "John Doe"
+    },
+    "token": "jwt-token"
+  }
+}
+```
+
+#### POST /auth/signout
+Sign out the current user.
+
+**Headers:**
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Successfully signed out"
+}
+```
+
+### Task Management Endpoints
+
+#### GET /tasks
+Retrieve all tasks for the authenticated user.
+
+**Headers:**
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "tasks": [
+      {
+        "id": "task-uuid",
+        "title": "Sample Task",
+        "description": "Task description",
+        "completed": false,
+        "userId": "user-uuid",
+        "createdAt": "2023-01-01T00:00:00Z",
+        "updatedAt": "2023-01-01T00:00:00Z"
+      }
+    ]
+  }
+}
+```
+
+#### POST /tasks
+Create a new task for the authenticated user.
+
+**Headers:**
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+**Request:**
+```json
+{
+  "title": "New Task",
+  "description": "Task description",
+  "completed": false
+}
+```
+
+**Response (201):**
+```json
+{
+  "success": true,
+  "data": {
+    "task": {
+      "id": "task-uuid",
+      "title": "New Task",
+      "description": "Task description",
+      "completed": false,
+      "userId": "user-uuid",
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-01T00:00:00Z"
+    }
+  }
+}
+```
+
+#### GET /tasks/{id}
+Retrieve a specific task by ID.
+
+**Headers:**
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "task": {
+      "id": "task-uuid",
+      "title": "Sample Task",
+      "description": "Task description",
+      "completed": false,
+      "userId": "user-uuid",
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-01T00:00:00Z"
+    }
+  }
+}
+```
+
+#### PUT /tasks/{id}
+Update an existing task.
+
+**Headers:**
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+**Request:**
+```json
+{
+  "title": "Updated Task Title",
+  "description": "Updated description",
+  "completed": true
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "task": {
+      "id": "task-uuid",
+      "title": "Updated Task Title",
+      "description": "Updated description",
+      "completed": true,
+      "userId": "user-uuid",
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-02T00:00:00Z"
+    }
+  }
+}
+```
+
+#### PATCH /tasks/{id}/complete
+Toggle the completion status of a task.
+
+**Headers:**
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+**Request:**
+```json
+{
+  "completed": true
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "task": {
+      "id": "task-uuid",
+      "title": "Sample Task",
+      "description": "Task description",
+      "completed": true,
+      "userId": "user-uuid",
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-02T00:00:00Z"
+    }
+  }
+}
+```
+
+#### DELETE /tasks/{id}
+Delete a specific task.
+
+**Headers:**
+```
+Authorization: Bearer {JWT_TOKEN}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "Task deleted successfully"
+}
+```
+
+## Error Responses
+
+### 400 Bad Request
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Request validation failed"
+  }
+}
+```
+
+### 401 Unauthorized
+```json
+{
+  "success": false,
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "Authentication required"
+  }
+}
+```
+
+### 403 Forbidden
+```json
+{
+  "success": false,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Access denied"
+  }
+}
+```
+
+### 404 Not Found
+```json
+{
+  "success": false,
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Resource not found"
+  }
+}
+```
+
+### 500 Internal Server Error
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INTERNAL_ERROR",
+    "message": "An unexpected error occurred"
+  }
+}
+```

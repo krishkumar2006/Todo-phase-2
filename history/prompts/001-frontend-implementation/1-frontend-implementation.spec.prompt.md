@@ -1,0 +1,26 @@
+---
+id: 1
+title: frontend-implementation
+stage: spec
+date: 2026-01-09
+model: Qwen
+feature: 001-frontend-implementation
+branch: 001-frontend-implementation
+user: User
+command: sp.specify
+labels: ["frontend", "authentication", "task-management", "specification"]
+links:
+  spec: null
+  ticket: null
+  adr: null
+  pr: null
+files:
+  - D:\Todo phase 2\specs\001-frontend-implementation\spec.md
+  - D:\Todo phase 2\specs\001-frontend-implementation\checklists\requirements.md
+tests: []
+prompt_text: "$ARGUMENTS
+==================================================== sp.specify Phase II – FRONTEND ONLY SPECIFICATION Todo Full-Stack Web Application (Qwen + Spec-Kit Plus) ==================================================== SPEC NAME: Phase II Frontend Implementation Specification PHASE: phase2-web SCOPE: Frontend only 1. PURPOSE ---------- This specification defines the complete frontend implementation for Phase II of the Todo application. The goal is to build a modern, responsive, authenticated frontend interface that consumes existing backend APIs. All work must be performed using Qwen in a spec-driven manner. Manual coding by the human developer is not allowed. 2. IN-SCOPE RESPONSIBILITIES ---------------------------- The frontend MUST: - Implement user signup and signin using Better Auth - Display tasks belonging only to the authenticated user - Allow task creation, update, deletion, and completion toggle - Communicate with backend via REST APIs - Attach JWT token to every API request - Follow Next.js App Router conventions - Be responsive and accessible 3. OUT-OF-SCOPE RESPONSIBILITIES -------------------------------- The frontend MUST NOT: - Modify or implement backend APIs - Validate or decode JWT tokens - Access the database directly - Implement authentication logic on the backend - Change API contracts or schemas 4. TECHNOLOGY CONSTRAINTS ------------------------- Allowed technologies: - Next.js 16+ (App Router) - TypeScript - Tailwind CSS - Better Auth (frontend usage only) Disallowed: - Any backend framework - Any database library - Any alternative auth system 5. SPEC AUTHORITIES (MANDATORY) -------------------------------- The agent MUST read and comply with: - @specs/overview.md - @specs/features/task-crud.md - @specs/features/authentication.md - @specs/api/rest-endpoints.md - @specs/ui/components.md - @specs/ui/pages.md - /frontend/CLAUDE.md (as frontend rules only) 6. FRONTEND ARCHITECTURE RULES ------------------------------ - Use Next.js App Router - Use Server Components by default - Use Client Components only when interactivity is required - Organize code into: - /app → routes, layouts, pages - /components → reusable UI components - /lib/api.ts → centralized API client - /lib/auth.ts → Better Auth integration 7. AUTHENTICATION HANDLING -------------------------- - Use Better Auth for signup and signin UI - Assume Better Auth provides a valid JWT after login - JWT token MUST be attached to every backend request as: Authorization: Bearer <token> - Frontend must NOT: - Decode JWT - Validate JWT - Trust user_id without backend confirmation 8. API COMMUNICATION RULES -------------------------- - All API calls MUST go through /lib/api.ts - Backend base URL MUST come from environment variables - API endpoints MUST match @specs/api/rest-endpoints.md - Handle: - Loading states - Error states - Unauthorized (401) responses gracefully 9. UI REQUIREMENTS ------------------ The UI MUST include: - Login page - Signup page - Auth-protected task list page - Task creation form - Task update/edit controls - Task delete action - Task completion toggle UI MUST: - Use Tailwind CSS only - Be responsive (mobile + desktop) - Follow clean, minimal design 10. DATA DISPLAY RULES --------------------- - Only tasks returned by the backend may be shown - No hardcoded or mock task data - Task list must update after create/update/delete actions 11. ERROR & STATE HANDLING ------------------------- - Display user-friendly error messages - Show loading indicators during API calls - Redirect unauthenticated users to login page - Handle expired or invalid sessions safely 12. ACCEPTANCE CRITERIA ---------------------- The frontend is considered complete when: - A user can sign up and sign in - Authenticated users can manage their tasks - JWT is sent with every API request - UI matches defined specs - No backend or database code is modified - All work is traceable to this specification 13. FINAL RULE -------------- This specification is binding. Any frontend behavior not defined here or in referenced specs is invalid. All implementation decisions must be justified by this document."
+response_text: "Created a comprehensive feature specification for the Phase II frontend implementation, including user stories for authentication, task management, and session handling. Defined functional requirements, success criteria, and ensured alignment with project constitution. Created the necessary directory structure and validation checklist."
+outcome: "Successfully created the feature specification for the frontend implementation with all required sections and validation."
+evaluation: "The specification is complete and ready for the planning phase."
+---
