@@ -4,6 +4,7 @@ from backend.models.task import Task, TaskCreate, TaskUpdate
 from backend.utils.exceptions import TaskNotFoundException, ValidationError
 from uuid import UUID
 import logging
+from datetime import datetime
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -28,7 +29,7 @@ class TaskService:
             logger.warning(f"Invalid description length for user {task_create.user_id}")
             raise ValidationError("Description must be no more than 1000 characters")
 
-        task = Task.from_orm(task_create) if hasattr(Task, 'from_orm') else Task(**task_create.dict())
+        task = Task(**task_create.model_dump())
         self.session.add(task)
         self.session.commit()
         self.session.refresh(task)
@@ -81,13 +82,12 @@ class TaskService:
             raise ValidationError("Description must be no more than 1000 characters")
 
         # Update the task with the provided values
-        update_data = task_update.dict(exclude_unset=True)
+        update_data = task_update.model_dump(exclude_unset=True)
         for field, value in update_data.items():
             setattr(task, field, value)
 
         # Update the updated_at timestamp
-        from datetime import datetime
-        task.updated_at = datetime.utcnow()
+        task.updated_at = datetime.now()
 
         self.session.add(task)
         self.session.commit()
@@ -115,8 +115,7 @@ class TaskService:
         new_status = not task.completed
         task.completed = new_status
 
-        from datetime import datetime
-        task.updated_at = datetime.utcnow()
+        task.updated_at = datetime.now()
 
         self.session.add(task)
         self.session.commit()

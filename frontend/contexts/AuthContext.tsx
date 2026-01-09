@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User } from '../lib/types';
-import { getCurrentUser, isAuthenticated } from '../lib/auth';
+import { signIn, signOut, signUp, useSession } from '../lib/auth';
 
 interface AuthContextType {
   user: User | null;
@@ -22,9 +22,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Check if user is authenticated on initial load
     const checkAuthStatus = async () => {
-      if (isAuthenticated()) {
-        const currentUser = getCurrentUser();
-        setUser(currentUser);
+      const session = await useSession();
+      if (session?.user) {
+        setUser(session.user);
       }
       setLoading(false);
     };
@@ -35,21 +35,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string): Promise<boolean> => {
     setLoading(true);
     try {
-      // In a real implementation, this would call the signin function from auth.ts
-      // and update the user state accordingly
-      // Placeholder implementation:
-      const userData = {
-        id: 'user-123',
+      const result = await signIn('credentials', {
         email,
-        name: 'Test User', // In real implementation, this would come from the API
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        role: 'user'
-      };
-      
-      setUser(userData);
-      localStorage.setItem('auth-token', 'fake-jwt-token');
-      localStorage.setItem('user-info', JSON.stringify(userData));
+        password,
+        redirect: false
+      });
+
+      if (result?.error) {
+        console.error('Login failed:', result.error);
+        return false;
+      }
+
+      // Get user data from session
+      const session = await useSession();
+      if (session?.user) {
+        setUser(session.user);
+      }
+
       return true;
     } catch (error) {
       console.error('Login failed:', error);
@@ -59,30 +61,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await signOut({ redirect: false }); // Prevent automatic redirect
     setUser(null);
-    localStorage.removeItem('auth-token');
-    localStorage.removeItem('user-info');
   };
 
   const register = async (email: string, password: string, name: string): Promise<boolean> => {
     setLoading(true);
     try {
-      // In a real implementation, this would call the signup function from auth.ts
-      // and update the user state accordingly
-      // Placeholder implementation:
-      const userData = {
-        id: 'user-123',
+      const result = await signUp({
         email,
-        name,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        role: 'user'
-      };
-      
-      setUser(userData);
-      localStorage.setItem('auth-token', 'fake-jwt-token');
-      localStorage.setItem('user-info', JSON.stringify(userData));
+        password,
+        name
+      });
+
+      if (result?.error) {
+        console.error('Registration failed:', result.error);
+        return false;
+      }
+
+      // Get user data from session
+      const session = await useSession();
+      if (session?.user) {
+        setUser(session.user);
+      }
+
       return true;
     } catch (error) {
       console.error('Registration failed:', error);

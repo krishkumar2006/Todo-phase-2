@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.database.engine import create_db_and_tables
-import backend.routes.tasks
+from backend.routes import tasks
 from backend.utils.exceptions import (
     task_not_found_handler,
     user_mismatch_handler,
@@ -32,7 +32,7 @@ async def startup():
     await create_db_and_tables()
 
 # Include the task routes
-app.include_router(backend.routes.tasks.router, prefix="/api")
+app.include_router(tasks.router, prefix="/api")
 
 if __name__ == "__main__":
     import uvicorn

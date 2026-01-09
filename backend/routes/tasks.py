@@ -4,7 +4,7 @@ from sqlmodel import Session
 from backend.database.session import get_db_session
 from backend.dependencies.auth import get_current_user
 from backend.services.task_service import TaskService
-from backend.schemas.task import TaskResponse, TaskListResponse, TaskCreate, TaskUpdate
+from backend.models.task import TaskResponse, TaskListResponse, TaskCreate, TaskUpdate
 from backend.models.task import Task
 from backend.utils.exceptions import forbidden_exception
 from uuid import UUID
